@@ -1446,7 +1446,7 @@ async reserveBlocking(timeoutSec = 5, blockUntil, blockingClient) {
 					const processingDuration = processedTime > 0 ? now - processedTime : 0;
 					const TEN_MINUTES_MS = 3000_000; // 5 phút
 					this.logger.debug( 'E006 processingDuration='+processingDuration);
-					if (processingDuration <= TEN_MINUTES_MS) {
+					if (processingDuration > TEN_MINUTES_MS) {
 					  // Job zombie - đánh dấu failed và cleanup
 					  this.logger.warn(
 						`E003 Group ${groupId} head job ${firstJobId} has been processing for ${Math.round(processingDuration / 1000)}s (>5 min). Marking as failed.`,
