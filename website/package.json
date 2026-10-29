@@ -1,5 +1,6 @@
 {
   "name": "groupmq-website",
+  "private": true,
   "type": "module",
   "version": "1.2.0",
   "author": "Shadcnblocks.com",
