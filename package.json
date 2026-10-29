@@ -1,5 +1,5 @@
 {
-  "name": "@huong-pv/groupmq",
+  "name": "@upbase-tech/groupmq",
   "version": "1.0.3",
   "description": "Per-group FIFO queue on Redis with visibility timeouts and retries.",
   "license": "MIT",
@@ -19,12 +19,12 @@
   "author": "OpenPanel.dev <hello@openpanel.dev> (https://openpanel.dev)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Openpanel-dev/groupmq.git"
+    "url": "git+https://github.com/UpBase-Tech/groupmq.git"
   },
   "bugs": {
-    "url": "https://github.com/Openpanel-dev/groupmq/issues"
+    "url": "https://github.com/UpBase-Tech/groupmq/issues"
   },
-  "homepage": "https://github.com/Openpanel-dev/groupmq#readme",
+  "homepage": "https://github.com/UpBase-Tech/groupmq#readme",
   "files": [
     "dist"
   ],
@@ -32,7 +32,7 @@
     "node": ">=18"
   },
   "publishConfig": {
-    "access": "public"
+    "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
     "build": "tsdown src/index.ts --format esm --format cjs --dts --sourcemap && node scripts/copy-lua.mjs",
