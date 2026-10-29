@@ -1,3 +1,10 @@
+## 1.0.5 (2026-10-29)
+
+
+### Bug Fixes
+
+* `reserveBlocking`: remove the zombie check that failed a `processing` group head based on `processedOn` (written only on completion). It could fail a job another worker had just reserved and clear the group's active lock, breaking per-group FIFO; stale locks are handled by reserve-atomic's heartbeat check and `checkStalled`
+
 ## 1.0.4 (2026-10-29)
 
 

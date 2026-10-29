@@ -68,6 +68,36 @@ describe('reserveBlocking restore after a failed reserve', () => {
     expect(await readyScore(q, 'g1')).toBe(200);
   });
 
+  it('never fails a processing head job or clears the group lock (race with another worker)', async () => {
+    const q = makeQueue();
+    const ns = q.namespace;
+    await q.add({ groupId: 'g1', data: {}, jobId: '300', orderMs: 300 });
+    await q.add({ groupId: 'g1', data: {}, jobId: '301', orderMs: 301 });
+    // Another worker holds the group lock on job 299 (fresh deadline in :processing)
+    await redis.lpush(`${ns}:g:g1:active`, '299');
+    await redis.zadd(`${ns}:processing`, Date.now() + 30_000, '299');
+    // Head 300 was just reserved by a worker between our ZRANGE and HMGET: status
+    // processing, processedOn left over from an attempt that ended an hour ago
+    await redis.hset(
+      `${ns}:job:300`,
+      'status',
+      'processing',
+      'processedOn',
+      String(Date.now() - 60 * 60 * 1000),
+    );
+    await redis.zadd(`${ns}:processing`, Date.now() + 30_000, '300');
+    await redis.zadd(`${ns}:ready`, 300, 'g1');
+
+    vi.spyOn(q, 'reserve').mockResolvedValue(null);
+    vi.spyOn(q, 'reserveAtomic').mockResolvedValue(null);
+
+    const job = await q.reserveBlocking(1, undefined, undefined);
+    expect(job).toBeNull();
+    expect(await redis.hget(`${ns}:job:300`, 'status')).toBe('processing');
+    expect(await redis.zscore(`${ns}:processing`, '300')).not.toBeNull();
+    expect(await redis.lrange(`${ns}:g:g1:active`, 0, -1)).toEqual(['299']);
+  });
+
   it('does not restore an empty group', async () => {
     const q = makeQueue();
     await redis.zadd(`${q.namespace}:ready`, 5, 'empty');

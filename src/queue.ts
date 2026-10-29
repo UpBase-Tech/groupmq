@@ -1416,8 +1416,8 @@ async reserveBlocking(timeoutSec = 5, blockUntil, blockingClient) {
 				if (firstJobIds.length > 0) {
 				  const firstJobId = firstJobIds[0];
 				  const jobKey = `${this.ns}:job:${firstJobId}`;
-				  const [status, delayUntil, processedOn,lastErrorMessage,attempts] = await this.r.hmget(
-					jobKey, 'status', 'delayUntil', 'processedOn','lastErrorMessage','attempts'
+				  const [status, delayUntil, lastErrorMessage, attempts] = await this.r.hmget(
+					jobKey, 'status', 'delayUntil', 'lastErrorMessage', 'attempts'
 				  );
 				  this.logger.debug('lastErrorMessage--->',lastErrorMessage);
 				  if(String(lastErrorMessage).trim() !== '' && parseInt(attempts) >= 3){
@@ -1439,32 +1439,8 @@ async reserveBlocking(timeoutSec = 5, blockUntil, blockingClient) {
 					}
 				  }
 			 	  this.logger.debug( 'E002 ---------------status='+status + '      firstJobId='+firstJobId);
-				  //THÊM: Kiểm tra job processing nhưng có thể là zombie
-				  if (status === 'processing') {
-					const now = Date.now();
-					const processedTime = processedOn ? parseInt(processedOn, 10) : 0;
-					const processingDuration = processedTime > 0 ? now - processedTime : 0;
-					const TEN_MINUTES_MS = 3000_000; // 5 phút
-					this.logger.debug( 'E006 processingDuration='+processingDuration);
-					if (processingDuration > TEN_MINUTES_MS) {
-					  // Job zombie - đánh dấu failed và cleanup
-					  this.logger.warn(
-						`E003 Group ${groupId} head job ${firstJobId} has been processing for ${Math.round(processingDuration / 1000)}s (>5 min). Marking as failed.`,
-					  );
-					  await this.r.hset(jobKey, 'status', 'failed', 'failedReason', 'Processing timeout (>5 min)');
-					  await this.r.zrem(`${this.ns}:processing`, firstJobId);
-					  await this.r.del(`${this.ns}:processing:${firstJobId}`);
-					  await this.r.del(`${this.ns}:g:${groupId}:active`);
-					  // Không return - để logic phía dưới restore group với job tiếp theo
-					} else {
-					  // Job vẫn đang được xử lý hợp lệ - không restore
-					  this.logger.debug(
-						`E004 Group ${groupId} head job ${firstJobId} processing for ${Math.round(processingDuration / 1000)}s (<5 min). Not restoring.`,
-					  );
-					  this._consecutiveEmptyReserves++;
-					  return null;
-					}
-				  }
+				  // A `processing` head is never failed here: it may have just been reserved by another
+				  // worker. Stale locks are healed by reserve-atomic (heartbeat deadline) and checkStalled.
 				}
 			  
 				// Restore group to :ready with the CURRENT head score (the popped
