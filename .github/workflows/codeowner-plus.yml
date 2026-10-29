@@ -1,0 +1,22 @@
+name: CodeOwners Plus
+
+# Gates this repo's PRs via the reusable codeowner-plus workflow in
+# gha-workflows. The policy lives in .github/codeowners-plus.yml and the bot
+# (@upbase-codeowner) approves when it is satisfied.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+  pull_request_review:
+    types: [submitted, dismissed, edited]
+
+permissions:
+  id-token: write # OIDC, used by the reusable workflow to assume the AWS role
+  contents: read # checkout
+
+concurrency:
+  group: codeowners-plus-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    uses: UpBase-Tech/gha-workflows/.github/workflows/codeowner-plus.yml@main

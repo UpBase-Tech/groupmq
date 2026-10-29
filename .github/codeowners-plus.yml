@@ -1,0 +1,20 @@
+version: v1
+spec:
+  config:
+    allowAuthorApproval: false
+  rules:
+    # Default: a tech-leader author may self-approve; otherwise needs SRE.
+    - path: "*"
+      expr: >-
+        authorInTeam("@UpBase-Tech/tech-leaders") ||
+        authorInTeam("@UpBase-Tech/sre") ||
+        approvals("@UpBase-Tech/sre") ||
+        approvals("@UpBase-Tech/ut02")
+
+    # Main: a tech-leader author may self-approve; otherwise one peer approval
+    # from any of the app/data/tech-leader teams. (last match wins per file)
+    - path: "main/**"
+      expr: >-
+        authorInTeam("@UpBase-Tech/tech-leaders") ||
+        approvals("@UpBase-Tech/ut02") ||
+        approvals("@UpBase-Tech/tech-leaders")
