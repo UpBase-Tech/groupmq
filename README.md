@@ -29,7 +29,7 @@ Published to GitHub Packages as `@upbase-tech/groupmq`. Point the scope at GitHu
 npm i @upbase-tech/groupmq ioredis
 ```
 
-Releases are published by CI (`.github/workflows/release.yml`, semantic-release) on push to `main`/`next`; the version is computed from conventional commits since the last `v*` tag, so `package.json` in the repo is not bumped by hand.
+Releases follow the shared UpBase package workflow (`.github/workflows/publish.yml` → `UpBase-Tech/gha-workflows` `publish-packages.yml`): on every push to `main`, CI builds and runs `pnpm -r publish`, which publishes `@upbase-tech/groupmq` only when the `version` in `package.json` is not yet on GitHub Packages. To release, bump `version` (and add a CHANGELOG entry) in the PR.
 
 ## Quick start
 
