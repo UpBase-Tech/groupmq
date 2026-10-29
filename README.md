@@ -16,9 +16,20 @@
 
 ## Install
 
-```bash
-npm i groupmq ioredis
+Published to GitHub Packages as `@upbase-tech/groupmq`. Point the scope at GitHub Packages and authenticate with a token that has `read:packages`:
+
+```ini
+# .npmrc (project)
+@upbase-tech:registry=https://npm.pkg.github.com
+# ~/.npmrc or CI (never commit the token)
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
 ```
+
+```bash
+npm i @upbase-tech/groupmq ioredis
+```
+
+Releases are published by CI (`.github/workflows/release.yml`, semantic-release) on push to `main`/`next`; the version is computed from conventional commits since the last `v*` tag, so `package.json` in the repo is not bumped by hand.
 
 ## Quick start
 
